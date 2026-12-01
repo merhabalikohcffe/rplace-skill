@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rplace.live rehberi</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: #12141a; color: #e8ebf2; }
+  header { display: flex; gap: 16px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #262b36; flex-wrap: wrap; }
+  h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .muted { color: #98a1b3; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; padding: 16px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .stage { background: #0b0d12; border: 1px solid #262b36; border-radius: 10px; padding: 10px; overflow: auto; }
+  canvas { image-rendering: pixelated; display: block; margin: auto; }
+  aside { display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #171b23; border: 1px solid #262b36; border-radius: 10px; padding: 12px; }
+  .next { display: flex; align-items: center; gap: 12px; }
+  .swatch { width: 44px; height: 44px; border-radius: 8px; border: 1px solid #3a4152; }
+  .coord { font: 600 20px/1.2 ui-monospace, monospace; }
+  button { background: #2f6fed; color: #fff; border: 0; border-radius: 8px; padding: 9px 12px; font: inherit; cursor: pointer; }
+  button.ghost { background: #232936; color: #cfd6e4; }
+  button:disabled { opacity: .45; cursor: default; }
+  ol { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+  li { display: flex; gap: 8px; align-items: center; font: 12px/1.3 ui-monospace, monospace; }
+  li i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #3a4152; flex: none; }
+  .bar { height: 8px; background: #232936; border-radius: 99px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: #2f6fed; width: 0; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>rplace.live inşa rehberi</h1>
+  <span class="muted" id="meta"></span>
+  <div class="row" style="margin-left:auto">
+    <button class="ghost" id="export">Durumu indir</button>
+    <button class="ghost" id="reset">Sıfırla</button>
+  </div>
+</header>
+<main>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <aside>
+    <div class="card">
+      <div class="muted" style="margin-bottom:8px">Sıradaki piksel</div>
+      <div class="next">
+        <div class="swatch" id="sw"></div>
+        <div>
+          <div class="coord" id="xy">–</div>
+          <div class="muted" id="cname"></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="ok">Yerleştirdim</button>
+        <button class="ghost" id="skip">Atla</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <span class="muted">İlerleme</span><span id="pct">0%</span>
+      </div>
+      <div class="bar" style="margin:8px 0 10px"><span id="fill"></span></div>
+      <div class="muted" id="counts"></div>
+    </div>
+    <div class="card">
+      <div class="muted" style="margin-bottom:8px">Sonraki 12</div>
+      <ol id="queue"></ol>
+    </div>
+  </aside>
+</main>
+<script id="data" type="application/json">{"plan":{"version":1,"id":"6331ee6bcc","canvas":[2000,2000],"anchor":[1200,640],"size":[32,24],"cooldown_seconds":10,"order":"color","pixels":[[1202,642,2],[1203,642,2],[1204,642,2],[1205,642,2],[1206,642,2],[1207,642,2],[1208,642,2],[1209,642,2],[1210,642,2],[1211,642,2],[1212,642,2],[1213,642,2],[1214,642,2],[1215,642,2],[1216,642,2],[1217,642,2],[1218,642,2],[1219,642,2],[1220,642,2],[1221,642,2],[1222,642,2],[1223,642,2],[1224,642,2],[1225,642,2],[1226,642,2],[1227,642,2],[1228,642,2],[1229,642,2],[1202,643,2],[1203,643,2],[1204,643,2],[1205,643,2],[1206,643,2],[1207,643,2],[1208,643,2],[1209,643,2],[1210,643,2],[1211,643,2],[1212,643,2],[1213,643,2],[1214,643,2],[1215,643,2],[1216,643,2],[1217,643,2],[1218,643,2],[1219,643,2],[1220,643,2],[1221,643,2],[1222,643,2],[1223,643,2],[1224,643,2],[1225,643,2],[1226,643,2],[1227,643,2],[1228,643,2],[1229,643,2],[1202,644,2],[1203,644,2],[1207,644,2],[1208,644,2],[1209,644,2],[1210,644,2],[1211,644,2],[1212,644,2],[1213,644,2],[1214,644,2],[1215,644,2],[1216,644,2],[1217,644,2],[1218,644,2],[1219,644,2],[1220,644,2],[1221,644,2],[1222,644,2],[1223,644,2],[1224,644,2],[1225,644,2],[1226,644,2],[1227,644,2],[1228,644,2],[1229,644,2],[1202,645,2],[1203,645,2],[1207,645,2],[1208,645,2],[1209,645,2],[1210,645,2],[1211,645,2],[1212,645,2],[1213,645,2],[1214,645,2],[1215,645,2],[1216,645,2],[1217,645,2],[1218,645,2],[1219,645,2],[1220,645,2],[1221,645,2],[1222,645,2],[1223,645,2],[1224,645,2],[1225,645,2],[1226,645,2],[1227,645,2],[1228,645,2],[1229,645,2],[1202,646,2],[1203,646,2],[1207,646,2],[1208,646,2],[1209,646,2],[1210,646,2],[1211,646,2],[1212,646,2],[1213,646,2],[1218,646,2],[1219,646,2],[1220,646,2],[1221,646,2],[1222,646,2],[1223,646,2],[1224,646,2],[1225,646,2],[1226,646,2],[1227,646,2],[1228,646,2],[1229,646,2],[1202,647,2],[1203,647,2],[1204,647,2],[1205,647,2],[1206,647,2],[1207,647,2],[1208,647,2],[1209,647,2],[1210,647,2],[1211,647,2],[1220,647,2],[1221,647,2],[1222,647,2],[1223,647,2],[1224,647,2],[1225,647,2],[1226,647,2],[1227,647,2],[1228,647,2],[1229,647,2],[1202,648,2],[1203,648,2],[1204,648,2],[1205,648,2],[1206,648,2],[1207,648,2],[1208,648,2],[1209,648,2],[1210,648,2],[1221,648,2],[1222,648,2],[1223,648,2],[1224,648,2],[1225,648,2],[1226,648,2],[1227,648,2],[1228,648,2],[1229,648,2],[1202,649,2],[1203,649,2],[1204,649,2],[1205,649,2],[1206,649,2],[1207,649,2],[1208,649,2],[1209,649,2],[1210,649,2],[1221,649,2],[1222,649,2],[1223,649,2],[1224,649,2],[1225,649,2],[1226,649,2],[1227,649,2],[1228,649,2],[1229,649,2],[1202,650,2],[1203,650,2],[1204,650,2],[1205,650,2],[1206,650,2],[1207,650,2],[1208,650,2],[1209,650,2],[1222,650,2],[1223,650,2],[1224,650,2],[1225,650,2],[1226,650,2],[1227,650,2],[1228,650,2],[1229,650,2],[1202,651,2],[1203,651,2],[1204,651,2],[1205,651,2],[1206,651,2],[1207,651,2],[1208,651,2],[1209,651,2],[1222,651,2],[1223,651,2],[1224,651,2],[1225,651,2],[1226,651,2],[1227,651,2],[1228,651,2],[1229,651,2],[1202,652,2],[1203,652,2],[1204,652,2],[1205,652,2],[1206,652,2],[1207,652,2],[1208,652,2],[1209,652,2],[1222,652,2],[1223,652,2],[1224,652,2],[1225,652,2],[1226,652,2],[1227,652,2],[1228,652,2],[1229,652,2],[1202,653,2],[1203,653,2],[1204,653,2],[1205,653,2],[1206,653,2],[1207,653,2],[1208,653,2],[1209,653,2],[1222,653,2],[1223,653,2],[1224,653,2],[1225,653,2],[1226,653,2],[1227,653,2],[1228,653,2],[1229,653,2],[1202,654,2],[1203,654,2],[1204,654,2],[1205,654,2],[1206,654,2],[1207,654,2],[1208,654,2],[1209,654,2],[1210,654,2],[1221,654,2],[1222,654,2],[1223,654,2],[1224,654,2],[1225,654,2],[1226,654,2],[1227,654,2],[1228,654,2],[1229,654,2],[1202,655,2],[1203,655,2],[1204,655,2],[1205,655,2],[1206,655,2],[1207,655,2],[1208,655,2],[1209,655,2],[1210,655,2],[1221,655,2],[1222,655,2],[1223,655,2],[1224,655,2],[1225,655,2],[1226,655,2],[1227,655,2],[1228,655,2],[1229,655,2],[1202,656,2],[1203,656,2],[1204,656,2],[1205,656,2],[1206,656,2],[1207,656,2],[1208,656,2],[1209,656,2],[1210,656,2],[1211,656,2],[1220,656,2],[1221,656,2],[1222,656,2],[1223,656,2],[1224,656,2],[1225,656,2],[1226,656,2],[1227,656,2],[1228,656,2],[1229,656,2],[1202,657,2],[1203,657,2],[1204,657,2],[1205,657,2],[1206,657,2],[1207,657,2],[1208,657,2],[1209,657,2],[1210,657,2],[1211,657,2],[1212,657,2],[1213,657,2],[1218,657,2],[1219,657,2],[1220,657,2],[1221,657,2],[1222,657,2],[1223,657,2],[1224,657,2],[1225,657,2],[1226,657,2],[1227,657,2],[1228,657,2],[1229,657,2],[1202,658,2],[1203,658,2],[1204,658,2],[1205,658,2],[1206,658,2],[1207,658,2],[1208,658,2],[1209,658,2],[1210,658,2],[1211,658,2],[1212,658,2],[1213,658,2],[1214,658,2],[1215,658,2],[1216,658,2],[1217,658,2],[1218,658,2],[1219,658,2],[1220,658,2],[1221,658,2],[1222,658,2],[1223,658,2],[1224,658,2],[1225,658,2],[1226,658,2],[1227,658,2],[1228,658,2],[1229,658,2],[1202,659,2],[1203,659,2],[1204,659,2],[1205,659,2],[1206,659,2],[1207,659,2],[1208,659,2],[1209,659,2],[1210,659,2],[1211,659,2],[1212,659,2],[1213,659,2],[1214,659,2],[1215,659,2],[1216,659,2],[1217,659,2],[1218,659,2],[1219,659,2],[1220,659,2],[1221,659,2],[1222,659,2],[1223,659,2],[1224,659,2],[1225,659,2],[1226,659,2],[1227,659,2],[1228,659,2],[1229,659,2],[1202,660,2],[1203,660,2],[1204,660,2],[1205,660,2],[1206,660,2],[1207,660,2],[1208,660,2],[1209,660,2],[1210,660,2],[1211,660,2],[1212,660,2],[1213,660,2],[1214,660,2],[1215,660,2],[1216,660,2],[1217,660,2],[1218,660,2],[1219,660,2],[1220,660,2],[1221,660,2],[1222,660,2],[1223,660,2],[1224,660,2],[1225,660,2],[1226,660,2],[1227,660,2],[1228,660,2],[1229,660,2],[1202,661,2],[1203,661,2],[1204,661,2],[1205,661,2],[1206,661,2],[1207,661,2],[1208,661,2],[1209,661,2],[1210,661,2],[1211,661,2],[1212,661,2],[1213,661,2],[1214,661,2],[1215,661,2],[1216,661,2],[1217,661,2],[1218,661,2],[1219,661,2],[1220,661,2],[1221,661,2],[1222,661,2],[1223,661,2],[1224,661,2],[1225,661,2],[1226,661,2],[1227,661,2],[1228,661,2],[1229,661,2],[1214,646,5],[1215,646,5],[1216,646,5],[1217,646,5],[1212,647,5],[1213,647,5],[1214,647,5],[1215,647,5],[1216,647,5],[1217,647,5],[1218,647,5],[1219,647,5],[1211,648,5],[1212,648,5],[1213,648,5],[1214,648,5],[1215,648,5],[1216,648,5],[1217,648,5],[1218,648,5],[1219,648,5],[1220,648,5],[1211,649,5],[1212,649,5],[1213,649,5],[1214,649,5],[1215,649,5],[1216,649,5],[1217,649,5],[1218,649,5],[1219,649,5],[1220,649,5],[1210,650,5],[1211,650,5],[1212,650,5],[1213,650,5],[1218,650,5],[1219,650,5],[1220,650,5],[1221,650,5],[1210,651,5],[1211,651,5],[1212,651,5],[1213,651,5],[1218,651,5],[1219,651,5],[1220,651,5],[1221,651,5],[1210,652,5],[1211,652,5],[1212,652,5],[1213,652,5],[1218,652,5],[1219,652,5],[1220,652,5],[1221,652,5],[1210,653,5],[1211,653,5],[1212,653,5],[1213,653,5],[1218,653,5],[1219,653,5],[1220,653,5],[1221,653,5],[1211,654,5],[1212,654,5],[1213,654,5],[1214,654,5],[1215,654,5],[1216,654,5],[1217,654,5],[1218,654,5],[1219,654,5],[1220,654,5],[1211,655,5],[1212,655,5],[1213,655,5],[1214,655,5],[1215,655,5],[1216,655,5],[1217,655,5],[1218,655,5],[1219,655,5],[1220,655,5],[1212,656,5],[1213,656,5],[1214,656,5],[1215,656,5],[1216,656,5],[1217,656,5],[1218,656,5],[1219,656,5],[1214,657,5],[1215,657,5],[1216,657,5],[1217,657,5],[1214,650,0],[1215,650,0],[1216,650,0],[1217,650,0],[1214,651,0],[1215,651,0],[1216,651,0],[1217,651,0],[1214,652,0],[1215,652,0],[1216,652,0],[1217,652,0],[1214,653,0],[1215,653,0],[1216,653,0],[1217,653,0],[1204,644,27],[1205,644,27],[1206,644,27],[1204,645,27],[1205,645,27],[1206,645,27],[1204,646,27],[1205,646,27],[1206,646,27]]},"palette":[{"hex":"#6D001A","name":"dark red"},{"hex":"#BE0039","name":"red"},{"hex":"#FF4500","name":"orange"},{"hex":"#FFA800","name":"amber"},{"hex":"#FFD635","name":"yellow"},{"hex":"#FFF8B8","name":"pale yellow"},{"hex":"#00A368","name":"dark green"},{"hex":"#00CC78","name":"green"},{"hex":"#7EED56","name":"light green"},{"hex":"#00756F","name":"dark teal"},{"hex":"#009EAA","name":"teal"},{"hex":"#00CCC0","name":"light teal"},{"hex":"#2450A4","name":"dark blue"},{"hex":"#3690EA","name":"blue"},{"hex":"#51E9F4","name":"cyan"},{"hex":"#493AC1","name":"indigo"},{"hex":"#6A5CFF","name":"periwinkle"},{"hex":"#94B3FF","name":"light periwinkle"},{"hex":"#811E9F","name":"dark purple"},{"hex":"#B44AC0","name":"purple"},{"hex":"#E4ABFF","name":"light purple"},{"hex":"#DE107F","name":"magenta"},{"hex":"#FF3881","name":"pink"},{"hex":"#FF99AA","name":"light pink"},{"hex":"#6D482F","name":"dark brown"},{"hex":"#9C6926","name":"brown"},{"hex":"#FFB470","name":"tan"},{"hex":"#000000","name":"black"},{"hex":"#515252","name":"dark grey"},{"hex":"#898D90","name":"grey"},{"hex":"#D4D7D9","name":"light grey"},{"hex":"#FFFFFF","name":"white"}]}</script>
+<script>
+const {plan, palette} = JSON.parse(document.getElementById('data').textContent);
+const KEY = 'rp-guide-' + plan.id;
+let done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+const pixels = plan.pixels;
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const [ax, ay] = plan.anchor;
+const [w, h] = plan.size;
+const px = 4; // template pixel size on screen, adjusted below
+const scale = Math.max(2, Math.min(12, Math.floor(900 / Math.max(w, h))));
+cv.width = w * scale; cv.height = h * scale;
+
+const hit = new Map();
+for (const [x, y, c] of pixels) hit.set((x - ax) + ',' + (y - ay), c);
+
+function draw() {
+  ctx.fillStyle = '#0b0d12';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = hit.get(x + ',' + y);
+      if (c === undefined) continue;
+      ctx.fillStyle = done.has((x + ax) + ',' + (y + ay)) ? '#3a4152' : palette[c].hex;
+      ctx.fillRect(x * scale, y * scale, scale, scale);
+    }
+  }
+  const n = nextPixels(1)[0];
+  if (n) {
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = Math.max(2, scale / 2);
+    ctx.strokeRect((n[0] - ax) * scale, (n[1] - ay) * scale, scale, scale);
+  }
+}
+
+function nextPixels(n) {
+  const out = [];
+  for (const p of pixels) {
+    if (!done.has(p[0] + ',' + p[1])) out.push(p);
+    if (out.length >= n) break;
+  }
+  return out;
+}
+
+function render() {
+  draw();
+  const total = pixels.length, d = done.size;
+  const pct = total ? (100 * d / total) : 0;
+  document.getElementById('pct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('fill').style.width = pct + '%';
+  document.getElementById('counts').textContent = d.toLocaleString('tr-TR') + ' / ' + total.toLocaleString('tr-TR') + ' piksel';
+  const n = nextPixels(1)[0];
+  if (n) {
+    const c = palette[n[2]];
+    document.getElementById('sw').style.background = c.hex;
+    document.getElementById('xy').textContent = 'x=' + n[0] + '  y=' + n[1] + '  (' + c.hex + ')';
+    document.getElementById('cname').textContent = c.name + ' · index ' + n[2];
+  } else {
+    document.getElementById('sw').style.background = 'transparent';
+    document.getElementById('xy').textContent = 'Bitti';
+    document.getElementById('cname').textContent = '';
+  }
+  const q = document.getElementById('queue');
+  q.innerHTML = '';
+  for (const p of nextPixels(12)) {
+    const li = document.createElement('li');
+    const i = document.createElement('i');
+    i.style.background = palette[p[2]].hex;
+    li.append(i, document.createTextNode('x=' + p[0] + ' y=' + p[1] + '  ' + palette[p[2]].hex));
+    q.append(li);
+  }
+}
+
+function save() { localStorage.setItem(KEY, JSON.stringify([...done])); }
+function complete(advance) {
+  const n = nextPixels(1)[0];
+  if (!n) return;
+  done.add(n[0] + ',' + n[1]);
+  save(); render();
+}
+document.getElementById('ok').onclick = () => complete();
+document.getElementById('skip').onclick = () => complete();
+cv.onclick = (e) => {
+  const r = cv.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / scale) + ax;
+  const y = Math.floor((e.clientY - r.top) / scale) + ay;
+  if (hit.has((x - ax) + ',' + (y - ay))) { done.add(x + ',' + y); save(); render(); }
+};
+document.getElementById('reset').onclick = () => {
+  if (confirm('İlerleme silinsin mi?')) { done = new Set(); save(); render(); }
+};
+document.getElementById('export').onclick = () => {
+  const blob = new Blob([JSON.stringify({plan: plan.id, done: [...done]}, null, 0)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'state.json';
+  a.click();
+};
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); complete(); }
+});
+document.getElementById('meta').textContent =
+  plan.size[0] + '×' + plan.size[1] + ' @ (' + ax + ',' + ay + ') · ' +
+  plan.cooldown_seconds + ' sn/piksel';
+render();
+</script>
+</body>
+</html>
